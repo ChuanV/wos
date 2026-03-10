@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="https://wos-giftcode.centurygame.com/favicon.ico" type="image/x-icon">
+    <title>礼品码兑换</title>
+    <style>
+      body {
+        font-family: "Arial", sans-serif;
+        background-color: #f5f5f5;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        margin: 0;
+        /* padding: 20px; */
+      }
+
+      .container {
+        background-color: white;
+        border-radius: 10px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        padding: 30px;
+        width: 90%;
+        margin: 10px;
+        max-width: 600px;
+        text-align: center;
+        padding-top: 10px;
+      }
+
+      h1 {
+        color: #333;
+        margin-bottom: 30px;
+      }
+
+      .input-group {
+        margin-bottom: 25px;
+        text-align: left;
+      }
+
+      .input-label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: bold;
+        color: #555;
+      }
+
+      .gameids-textarea {
+        width: 100%;
+        height: 100px;
+        padding: 12px;
+        font-size: 16px;
+        border: 2px solid #ddd;
+        border-radius: 5px;
+        box-sizing: border-box;
+        resize: vertical;
+        transition: border-color 0.3s;
+        line-height: 1.5;
+        font-family: monospace;
+      }
+
+      .giftcode-input {
+        width: 100%;
+        padding: 12px;
+        font-size: 16px;
+        border: 2px solid #ddd;
+        border-radius: 5px;
+        box-sizing: border-box;
+        transition: border-color 0.3s;
+        text-align: center;
+        font-family: monospace;
+      }
+
+      .gameids-textarea:focus,
+      .giftcode-input:focus {
+        border-color: #4caf50;
+        outline: none;
+      }
+
+      .submit-btn {
+        background-color: #4caf50;
+        color: white;
+        border: none;
+        padding: 15px 30px;
+        font-size: 18px;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: all 0.3s;
+        width: 100%;
+        margin-top: 10px;
+        position: relative;
+      }
+
+      .submit-btn:hover {
+        background-color: #45a049;
+      }
+
+      .submit-btn.loading {
+        color: transparent;
+        pointer-events: none;
+      }
+
+      .submit-btn.loading::after {
+        content: "";
+        position: absolute;
+        width: 20px;
+        height: 20px;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        margin: auto;
+        border: 3px solid transparent;
+        border-top-color: #ffffff;
+        border-radius: 50%;
+        animation: button-loading-spinner 1s ease infinite;
+      }
+
+      @keyframes button-loading-spinner {
+        from {
+          transform: rotate(0turn);
+        }
+        to {
+          transform: rotate(1turn);
+        }
+      }
+
+      .message {
+        margin-top: 20px;
+        padding: 15px;
+        border-radius: 5px;
+        display: none;
+        font-size: 14px;
+      }
+      #message p {
+        margin: 5px;
+      }
+      .success {
+        background-color: #dff0d8;
+        color: #3c763d;
+      }
+
+      .error {
+        background-color: #f2dede;
+        color: #a94442;
+      }
+
+      .info {
+        color: #666;
+        font-size: 14px;
+        margin-top: 5px;
+      }
+       .top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 0px;
+        padding-bottom: 15px;
+      }
+      a {
+        text-decoration: none !important;
+        color: #1890FF !important;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+       <div class="top">
+        <a href="/gift">新版网页→</a>
+        <a href="/cdn-cgi/l/email-protection#5f6d6d666d6e6f6f6f676a1f2e2e713c3032">与我联系</a>
+      </div>
+      <img data-v-5b685826="" style="height:40px;background:cadetblue;padding:10px;margin-bottom:-10px;" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAdIAAAB5CAMAAAC6ElCdAAABy1BMVEUAAAD/////////21v/////3Fz/2ln/3Fz/////////3Fz/////////////3Fv/////3Fz/3Fz/////////3Fz/////3Fz/////////////3Fv/////////////////////3Fz/2ln/////////////3Fz/3Fz/////3Fz/////////////////////////////////////////////3Fz/////3Fv/3Fz/////////3Fz/////////////////////////3Fz/////////////3Fz/3Vz/////3Fv/////////3Fz/////3Fz/////////3Fz/////3Fz/////////////2ln/3Vz/////3Fz/////////3Fz/////3Fz/////////3V3/////3Fz/3Fz/////3V3/////3Fz/3Fz/////21v/////////3Fz/3Fz/3Fz/////////3Fz/3Fz/21r/3Fz/3Fz/3Vz/3Fz/////3Fz/////3Fz/3Fz/3Fz/////////0kz/////3Fz/4Fz/3lz/41z/7V3/5lz/6Vz/42P/+0T/6mz/9kL/8Vn/80///mP//8n//5v//7L//4j///P//+r//+S1OXWIAAAAg3RSTlMABQYKFxgGCHRDE4Qr9kIMHgQOCOmY8BDZMDCMVhQ4EhANyMSnYkw/JOerfxzvtJBdJyEZunBeUEpGKQn8zbl489xmYwtvZ1Ez6uTXTjs0vaVsWd+iiUedlTjVnHxYP8GvgTz2zp+Ee3RqYCwK0cSrliMfjbZV48mwwLJ43NKRiWhpvIJZn3cAABl+SURBVHja5J3bS2JdGMbfvfHCUBEUMckDmCAe8oigeEQFKUSRDMKQIogg7KIuhy5meP/xz8avdOd61l5rTzJ8fL+5mEOT5Xre9Z41+luYq0BgaNA+4fLkqB4tlZ5KjVc6CGasHD8aDWrF1DT5lvFxi99pse/8YpHspK5zvwb1vO2DmP6A3x9YmQb93zErI3cxe3q2OcZslHa5z935eIcZaWMYhhkcBgKxNfnXSn79W9gf/Dj4RP3xIckqlESPHfbWZ57ivJO82Pk2z9udG7eL/uuYwTUmAar3S/d8etpO3hZC3f6oMXmhDYGTY/5CkT4JvvFXAmSH/yWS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" alt="" class="logo">
+      <h3>寒霜启示录礼品码兑换</h3>
+
+      <div class="input-group">
+        <label for="gameIds" class="input-label">游戏ID列表</label>
+        <textarea
+          id="gameIds"
+          class="gameids-textarea"
+          placeholder="请输入游戏ID，多个ID用英文逗号分隔，例如：player1,player2,player3"
+        ></textarea>
+        <div class="info">提示：可以输入多个游戏ID，用英文逗号(,)分隔</div>
+      </div>
+
+      <div class="input-group">
+        <label for="giftCode" class="input-label">礼品码</label>
+        <input
+          type="text"
+          id="giftCode"
+          class="giftcode-input"
+          placeholder="请输入礼品码"
+          maxlength="20"
+        />
+        <div class="info">提示：请输入有效的礼品兑换码</div>
+      </div>
+
+      <button class="submit-btn" id="submitBtn">确认兑换</button>
+      <div id="messageBox" class="message" ></div>
+      <!-- <div style="margin-top: 5px;">
+        总计/成功/失败/待兑换：
+        <span id="total">0</span>/
+        <span id="success">0</span>/
+        <span id="failed">0</span>/
+        <span id="pending">0</span>
+      </div> -->
+      <div style="overflow: auto; max-height: 500px;margin-top:5px;">
+        兑换过程如下:
+        <div id="message" style="font-size: 12px;"></div>
+      </div>
+    </div>
+
+    <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+      var cid = Math.random().toString(16).slice(2);
+      var socket;
+      var tryScocket = 0;
+      function wsMsg(){
+        socket = new WebSocket('wss://wos.zzoz.xyz/websocket?userId=' + cid);
+        socket.onopen = function(event) {
+            console.log('Connection open ...');
+            // socket.send('Hello Server!'); // 发送消息到服务器
+        };
+        socket.onmessage = function(event) {
+            console.log('Message from server ', event.data);
+           	const div = document.createElement("p");
+            div.innerHTML = event.data;
+            document.getElementById("message").appendChild(div);
+        };
+        socket.onclose = function(event) {
+            socket = null;
+            console.log('Connection closed');
+        };
+        socket.onerror = function(event) {
+          	tryScocket++;
+          if(tryScocket <= 5){
+            	wsMsg();
+          }
+            console.error('WebSocket error observed:', event);
+        };
+      };
+     
+      document.getElementById("gameIds").value = localStorage.getItem("gameIds") || "";
+      document
+        .getElementById("submitBtn")
+        .addEventListener("click", async function () {
+        
+          const submitBtn = this;
+          const gameIdsTextarea = document.getElementById("gameIds");
+          const giftCodeInput = document.getElementById("giftCode");
+          const messageBox = document.getElementById("messageBox");
+
+          const gameIds = gameIdsTextarea.value.trim();
+          const giftCode = giftCodeInput.value.trim();
+
+          // 验证输入
+          if (gameIds === "") {
+            messageBox.textContent = "请输入游戏ID列表";
+            messageBox.className = "message error";
+            messageBox.style.display = "block";
+            return;
+          }
+
+          if (giftCode === "") {
+            messageBox.textContent = "请输入礼品码";
+            messageBox.className = "message error";
+            messageBox.style.display = "block";
+            return;
+          }
+          document.getElementById("message").innerHTML = "";
+          !socket && wsMsg();
+          localStorage.setItem("gameIds", gameIds);
+          // 处理游戏ID（分割并去除空格）
+          const idList = gameIds
+            .split(",")
+            .map((id) => id.trim())
+            .filter((id) => id !== "");
+
+          if (idList.length === 0) {
+            messageBox.textContent = "没有有效的游戏ID，请检查格式是否正确";
+            messageBox.className = "message error";
+            messageBox.style.display = "block";
+            return;
+          }
+          
+          // 显示loading状态
+          submitBtn.classList.add("loading");
+          submitBtn.disabled = true;
+
+          try {
+            // 模拟API请求延迟
+            await fetch(
+              `/api/gift_code?fids=${idList.join(",")}&cdk=${giftCode}&userId=${cid}`
+            )
+              .then((res) => res.json())
+              .then((res) => {
+                console.log(res);
+                if (res?.code === 1) {
+                  messageBox.textContent = "服务器错误";
+                  messageBox.className = "message error";
+                } else {
+                  messageBox.innerHTML = (res || [])
+                    .map((item) => item.msg)
+                    .join("<br>");
+                  messageBox.className = "message success";
+                }
+              });
+          } catch (error) {
+            messageBox.textContent = "兑换过程中发生错误，请稍后重试";
+            messageBox.className = "message error";
+          } finally {
+            // 隐藏loading状态
+            submitBtn.classList.remove("loading");
+            submitBtn.disabled = false;
+            messageBox.style.display = "block";
+          }
+        });
+    </script>
+    <script>
+var _hmt = _hmt || [];
+(function() {
+  var hm = document.createElement("script");
+  hm.src = "https://hm.baidu.com/hm.js?d34056bce2989ebf1b55655f6a392537";
+  var s = document.getElementsByTagName("script")[0]; 
+  s.parentNode.insertBefore(hm, s);
+})();
+</script>
+
+  </body>
+</html>
